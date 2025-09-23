@@ -4,7 +4,7 @@ import type { UserTodoTypes } from "../../types/types";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const todosLoader = async({params} : LoaderFunctionArgs) => {
-    const response = await fetch(`https://jsonplaceholder.typicode.com/users/${params.userId}/todos`);
+    const response = await fetch(`https://jsonplaceholder.typicode.com/todos/${params.todoId}`);
     const todos = await response.json();
     return todos;
 }
@@ -19,7 +19,7 @@ function Todos() {
      <ul>
         {todos.map((todos) => (
             <li key={todos.id}>
-            <Link to= {`users/${todos.userId}/todos/${todos.id}`}>{todos.title} </Link>
+            <Link to={`${todos.id}`}>{todos.title}</Link>
             </li>
         ))
     }

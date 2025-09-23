@@ -1,51 +1,54 @@
-// src/pages/Users/AlbumDetail.tsx
-import { useLoaderData, type LoaderFunctionArgs, Link } from "react-router-dom";
+
+import { useLoaderData, type LoaderFunctionArgs, useParams } from "react-router-dom";
 import { useFavoritesStore } from "../../store/store";
 
+
 export const albumDetailLoader = async ({ params }: LoaderFunctionArgs) => {
-  const albumRes = await fetch(
-    `https://jsonplaceholder.typicode.com/albums/${params.albumId}`
+  const res = await fetch(
+   `https://jsonplaceholder.typicode.com/albums/${params.albumId}/photos`
   );
-  const album = await albumRes.json();
-
-  const photosRes = await fetch(
-    `https://jsonplaceholder.typicode.com/albums/${params.albumId}/photos`
-  );
-  const photos = await photosRes.json();
-
-  const userRes = await fetch(
-    `https://jsonplaceholder.typicode.com/users/${album.userId}`
-  );
-  const user = await userRes.json();
-
-  return { album, photos, user };
+  if (!res.ok) throw new Error("Failed to fetch album photos");
+  const photos = await res.json();
+  return photos;
 };
 
-function AlbumDetail() {
-  const { album, photos, user } = useLoaderData() as any;
-  const { photos: favPhotos, addPhoto, removePhoto } = useFavoritesStore();
+type Photo = {
+  id: number;
+  title: string;
+  url: string;
+  thumbnailUrl: string;
+};
+
+
+export default function AlbumsDetail() {
+  const photos = useLoaderData() as Photo[];
+  const { userId, albumId } = useParams();
+  const addPhoto = useFavoritesStore((state) => state.addPhoto);
+  const removePhoto = useFavoritesStore((state) => state.removePhoto);
+  const isPhotoFavorite = useFavoritesStore((state) => state.isPhotoFavorite);
 
   return (
     <div>
-      <h2>{album.title}</h2>
-      <p>
-        By: <Link to={`/users/${user.id}`}>{user.username}</Link>
-      </p>
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-        {photos.map((photo: any) => {
-          const isFavorite = favPhotos.some((p) => p.id === photo.id);
+      <h2>Album Photos</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
+        {photos.map((photo) => {
+          const fav = isPhotoFavorite(photo.id);
           return (
             <div key={photo.id} style={{ border: "1px solid #ccc", padding: "10px" }}>
               <img src={photo.thumbnailUrl} alt={photo.title} />
               <p>{photo.title}</p>
-              <button
-                onClick={() =>
-                  isFavorite ? removePhoto(photo.id) : addPhoto(photo)
-                }
-              >
-                {isFavorite ? "💖" : "🤍"}
-              </button>
+              {fav ? (
+                <button onClick={() => removePhoto(photo.id)}>Remove Favorite</button>
+              ) : (
+                <button onClick={() => addPhoto({
+                  userId: Number(userId),
+                  albumId: (photo as any).albumId ?? Number(albumId),
+                  id: photo.id,
+                  title: photo.title,
+                  url: photo.url,
+                  thumbnailUrl: photo.thumbnailUrl
+                })}>Add Favorite</button>
+              )}
             </div>
           );
         })}
@@ -53,5 +56,3 @@ function AlbumDetail() {
     </div>
   );
 }
-
-export default AlbumDetail;

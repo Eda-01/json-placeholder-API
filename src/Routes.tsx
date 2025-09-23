@@ -9,27 +9,29 @@ import PostDetail, { postDetailLoader } from "./pages/Users/PostDetail";
 import UserAlbums, { userAlbumsLoader } from "./pages/Users/UserAlbums";
 import AlbumDetail, { albumDetailLoader } from "./pages/Users/AlbumsDetail";
 import Todos, { todosLoader } from "./pages/Users/Todos";
+import TodosDetail, { todoDetailLoader } from "./pages/Users/TodosDetail";
 
 export const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <RootLayout />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: "users", element: <UsersPage />, loader: userLoader },
-      { path: "favorites", element: <Favorite /> },
-      {
-        path: "users/:userId",
-        element: <UsersDetailPage />,
-        loader: userDetailLoader,
+    {
+        path: "/",
+        element: <RootLayout />,
         children: [
-          { path: "posts", element: <UserPosts />, loader: userPostsLoader },
-          { path: "posts/:postId", element: <PostDetail />, loader: postDetailLoader },
-          { path: "albums", element: <UserAlbums />, loader: userAlbumsLoader },
-          { path: "albums/:albumId", element: <AlbumDetail />, loader: albumDetailLoader },
-          { path: "todos", element: <Todos />, loader: todosLoader },
+            { index: true, element: <HomePage /> },
+            { path: "users", element: <UsersPage />, loader: userLoader },
+            { path: "favorites", element: <Favorite /> },
+            {
+                path: "users/:userId",
+                element: <UsersDetailPage />,
+                loader: userDetailLoader,
+                children: [
+                    { path: "posts", element: <UserPosts />, loader: userPostsLoader },
+                    { path: "posts/:postId", element: <PostDetail />, loader: postDetailLoader },
+                    { path: "albums", element: <UserAlbums />, loader: userAlbumsLoader },
+                    { path: "albums/:albumId", element: <AlbumDetail />, loader: albumDetailLoader },
+                    { path: "todos", element: <Todos />, loader: todosLoader },
+                    { path: "todos/:todoId", element: <TodosDetail />, loader: todoDetailLoader },
+                ],
+            },
         ],
-      },
-    ],
-  },
+    },
 ]);

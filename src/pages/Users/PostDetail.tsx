@@ -1,61 +1,56 @@
-// src/pages/Users/PostDetail.tsx
-import { useLoaderData, type LoaderFunctionArgs, Link } from "react-router-dom";
-import type { UserPostTypes } from "../../types/types";
+import { Link, useLoaderData, type LoaderFunctionArgs } from "react-router-dom";
 import { useFavoritesStore } from "../../store/store";
 
 export const postDetailLoader = async ({ params }: LoaderFunctionArgs) => {
-  const postRes = await fetch(
-    `https://jsonplaceholder.typicode.com/posts/${params.postId}`
-  );
+  const postRes = await fetch(`https://jsonplaceholder.typicode.com/posts/${params.postId}`);
+  if (!postRes.ok) throw new Error("Post yüklenemedi");
   const post = await postRes.json();
 
-  const commentsRes = await fetch(
-    `https://jsonplaceholder.typicode.com/posts/${params.postId}/comments`
-  );
-  const comments = await commentsRes.json();
-
-  const userRes = await fetch(
-    `https://jsonplaceholder.typicode.com/users/${post.userId}`
-  );
+  const [userRes, commentsRes] = await Promise.all([
+    fetch(`https://jsonplaceholder.typicode.com/users/${post.userId}`),
+    fetch(`https://jsonplaceholder.typicode.com/posts/${post.id}/comments`),
+  ]);
   const user = await userRes.json();
-
-  return { post, comments, user };
+  const comments = await commentsRes.json();
+  return { post, user, comments };
 };
 
 function PostDetail() {
-  const { post, comments, user } = useLoaderData() as {
-    post: UserPostTypes;
-    comments: any[];
-    user: any;
-  };
-
-  const { addPost, removePost, posts } = useFavoritesStore();
-  const isFavorite = posts.some((p) => p.id === post.id);
+  const { post, user, comments } = useLoaderData() as any;
+  const addPost = useFavoritesStore((state) => state.addPost);
+  const removePost = useFavoritesStore((state) => state.removePost);
+  const isPostFavorite = useFavoritesStore((state) => state.isPostFavorite);
 
   return (
-    <div>
+    <div className="container mt-3">
       <h2>{post.title}</h2>
-      <p>{post.body}</p>
       <p>
-        By: <Link to={`/users/${user.id}`}>{user.username}</Link>
+       Gönderen: <Link to={`/users/${user.id}`}>{user.username}</Link>
       </p>
+      <p>{post.body}</p>
+
       <button
+        className="btn btn-outline-primary"
         onClick={() =>
-          isFavorite ? removePost(post.id) : addPost(post)
+          isPostFavorite(post.id)
+            ? removePost(post.id)
+            : addPost(post)
         }
       >
-        {isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+        {isPostFavorite(post.id)
+          ? "⭐ Favorilerden Çıkar"
+          : "☆ Favorilere Ekle"}
       </button>
-
-      <h3>Comments</h3>
+      <hr />
+      <h4>Yorumlar</h4>
       <ul>
-        {comments.map((c) => (
+        {comments.map((c: any) => (
           <li key={c.id}>
-            <strong>{c.name}</strong>: {c.body}
+            <b>{c.name}</b> — {c.body}
           </li>
         ))}
       </ul>
-    </div>
+    </div >
   );
 }
 
