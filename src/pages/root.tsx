@@ -1,14 +1,15 @@
-import React from 'react'
-import NavbarBS from '../components/NavbarBS/NavbarBS'
-import { Outlet } from 'react-router-dom'
+import { Outlet } from "react-router-dom";
+import NavbarBS from "../components/NavbarBS/NavbarBS";
 
 function RootLayout() {
   return (
-    <>
-    <NavbarBS />
-    <Outlet />
-    </>
-  )
+    <div>
+      <NavbarBS />
+      <main className="p-3">
+        <Outlet />
+      </main>
+    </div>
+  );
 }
 
-export default RootLayout
+export default RootLayout;
