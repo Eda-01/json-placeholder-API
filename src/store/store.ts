@@ -1,8 +1,8 @@
-// src/store.ts
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-interface PhotoFavorite {
+// ---- TYPES ----
+interface Photo {
   userId: number;
   albumId: number;
   id: number;
@@ -11,41 +11,55 @@ interface PhotoFavorite {
   thumbnailUrl: string;
 }
 
-interface PostFavorite {
+interface Post {
   userId: number;
   id: number;
   title: string;
   body: string;
 }
 
-interface FavoritesState {
-  photos: PhotoFavorite[];
-  posts: PostFavorite[];
-  addPhoto: (photo: PhotoFavorite) => void;
-  removePhoto: (id: number) => void;
-  addPost: (post: PostFavorite) => void;
-  removePost: (id: number) => void;
+// ---- STORE ----
+interface FavoritesStore {
+  photos: Photo[];
+  posts: Post[];
+
+  // Photos
+  addPhoto: (photo: Photo) => void;
+  removePhoto: (photoId: number) => void;
+  isPhotoFavorite: (photoId: number) => boolean;
+
+  // Posts
+  addPost: (post: Post) => void;
+  removePost: (postId: number) => void;
+  isPostFavorite: (postId: number) => boolean;
 }
 
-export const useFavoritesStore = create<FavoritesState>()(
+export const useFavoritesStore = create<FavoritesStore>()(
   persist(
     (set, get) => ({
       photos: [],
       posts: [],
-      addPhoto: (photo) => {
-        const exists = get().photos.find((p) => p.id === photo.id);
-        if (!exists) set({ photos: [...get().photos, photo] });
-      },
-      removePhoto: (id) =>
-        set({ photos: get().photos.filter((p) => p.id !== id) }),
 
-      addPost: (post) => {
-        const exists = get().posts.find((p) => p.id === post.id);
-        if (!exists) set({ posts: [...get().posts, post] });
-      },
-      removePost: (id) =>
-        set({ posts: get().posts.filter((p) => p.id !== id) }),
+      // ---- PHOTOS ----
+      addPhoto: (photo: Photo) =>
+        set((state: FavoritesStore) => ({ photos: [...state.photos, photo] })),
+      removePhoto: (photoId: number) =>
+        set((state: FavoritesStore) => ({
+          photos: state.photos.filter((p: Photo) => p.id !== photoId),
+        })),
+      isPhotoFavorite: (photoId: number) =>
+        get().photos.some((p: Photo) => p.id === photoId),
+
+      // ---- POSTS ----
+      addPost: (post: Post) =>
+        set((state: FavoritesStore) => ({ posts: [...state.posts, post] })),
+      removePost: (postId: number) =>
+        set((state: FavoritesStore) => ({
+          posts: state.posts.filter((p: Post) => p.id !== postId),
+        })),
+      isPostFavorite: (postId: number) =>
+        get().posts.some((p: Post) => p.id === postId),
     }),
-    { name: "favorites-storage" } // localStorage key
+    { name: "favorites" } // localStorage key
   )
 );

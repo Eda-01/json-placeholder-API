@@ -17,7 +17,7 @@ function Albums() {
     <ul>
        {albums.map((albums) => (
            <li key={albums.id}>
-           <Link to= {`users/${albums.userId}/albums/${albums.id}`}>{albums.title} </Link>
+           <Link to={`${albums.id}`}>{albums.title}</Link>
            </li>
        ))
    }

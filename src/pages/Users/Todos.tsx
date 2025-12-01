@@ -19,7 +19,7 @@ function Todos() {
      <ul>
         {todos.map((todos) => (
             <li key={todos.id}>
-            <Link to= {`users/${todos.userId}/todos/${todos.id}`}>{todos.title} </Link>
+            <Link to={`${todos.id}`}>{todos.title}</Link>
             </li>
         ))
     }
