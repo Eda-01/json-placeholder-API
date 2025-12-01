@@ -42,20 +42,22 @@ export const useFavoritesStore = create<FavoritesStore>()(
 
       // ---- PHOTOS ----
       addPhoto: (photo: Photo) =>
-        set((state: FavoritesStore) => ({ photos: [...state.photos, photo] })),
+        set((state: FavoritesStore) => ({ photos: [...state.photos, photo], posts: state.posts })),
       removePhoto: (photoId: number) =>
         set((state: FavoritesStore) => ({
           photos: state.photos.filter((p: Photo) => p.id !== photoId),
+          posts: state.posts,
         })),
       isPhotoFavorite: (photoId: number) =>
         get().photos.some((p: Photo) => p.id === photoId),
 
       // ---- POSTS ----
       addPost: (post: Post) =>
-        set((state: FavoritesStore) => ({ posts: [...state.posts, post] })),
+        set((state: FavoritesStore) => ({ posts: [...state.posts, post], photos: state.photos })),
       removePost: (postId: number) =>
         set((state: FavoritesStore) => ({
           posts: state.posts.filter((p: Post) => p.id !== postId),
+          photos: state.photos,
         })),
       isPostFavorite: (postId: number) =>
         get().posts.some((p: Post) => p.id === postId),

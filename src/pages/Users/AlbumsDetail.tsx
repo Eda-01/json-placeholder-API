@@ -1,8 +1,7 @@
-// src/pages/Users/AlbumsDetail.tsx
 import { useLoaderData, type LoaderFunctionArgs, useParams } from "react-router-dom";
 import { useFavoritesStore } from "../../store/store";
 
-// --- Loader ---
+
 export const albumDetailLoader = async ({ params }: LoaderFunctionArgs) => {
   const res = await fetch(
     `https://jsonplaceholder.typicode.com/albums/${params.albumId}/photos`
@@ -19,7 +18,6 @@ type Photo = {
   thumbnailUrl: string;
 };
 
-// --- Component ---
 export default function AlbumsDetail() {
   const photos = useLoaderData() as Photo[];
   const { userId, albumId } = useParams();

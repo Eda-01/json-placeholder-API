@@ -8,8 +8,8 @@ interface ButtonProps {
 
 const Button: React.FC<ButtonProps> = ({ isFavorite, onClick }) => {
   return (
-    <button 
-      className={`btn ${isFavorite ? "btn-danger" : "btn-outline-secondary"}`} 
+    <button
+      className={`btn ${isFavorite ? "btn-danger" : "btn-outline-secondary"}`}
       onClick={onClick}
     >
       {isFavorite ? "♥" : "♡"}

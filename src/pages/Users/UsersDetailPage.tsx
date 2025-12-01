@@ -13,16 +13,16 @@ function UsersDetailPage() {
 
     const userDetailRoutes = [
         {
-            route:"posts",
-            name:"Posts"
+            route: "posts",
+            name: "Posts"
         },
         {
-            route:"albums",
-            name:"Albums"
+            route: "albums",
+            name: "Albums"
         },
         {
-            route:"todos",
-            name:"Todos"
+            route: "todos",
+            name: "Todos"
         }
     ]
     const userDetail = useLoaderData() as UserDetailTypes;
@@ -36,8 +36,8 @@ function UsersDetailPage() {
                 <ul>
                     {userDetailRoutes.map((routeLink, index) => (
                         <li key={index}>
-                            <Link to={`/users/${userId}/${routeLink.route}`} >
-                            {routeLink.name}
+                            <Link to={`/users/${userId}/${routeLink.route}`}>
+                                {routeLink.name}
                             </Link>
                         </li>
                     ))}

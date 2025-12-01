@@ -50,7 +50,7 @@ function PostDetail() {
           </li>
         ))}
       </ul>
-    </div>
+    </div >
   );
 }
 
